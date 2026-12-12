@@ -21,11 +21,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -100,6 +100,8 @@ class STBox:
             temp,
             (
                 pymeos.TGeogPoint,
+                pymeos.TGeography,
+                pymeos.TGeometry,
                 pymeos.TGeomPoint,
             ),
         ):
@@ -116,6 +118,12 @@ class STBox:
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TPose,)):
             _r = always_overlaps_stbox_tpose(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, (pymeos.TPoseChain,)):
+            _r = always_overlaps_stbox_tposechain(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = always_overlaps_stbox_trgeometry(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"a_overlaps of STBox takes no {type(temp).__name__}")
 
@@ -167,6 +175,8 @@ class STBox:
             temp,
             (
                 pymeos.TGeogPoint,
+                pymeos.TGeography,
+                pymeos.TGeometry,
                 pymeos.TGeomPoint,
             ),
         ):
@@ -184,9 +194,15 @@ class STBox:
         if isinstance(temp, (pymeos.TPose,)):
             _r = always_overlaps_stbox_tpose(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
+        if isinstance(temp, (pymeos.TPoseChain,)):
+            _r = always_overlaps_stbox_tposechain(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = always_overlaps_stbox_trgeometry(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
         raise TypeError(f"always_overlaps of STBox takes no {type(temp).__name__}")
 
-    def area(self, spheroid: bool = True) -> float:
+    def area(self, spheroid: bool = True) -> float | None:
         """MEOS function: stbox_area"""
         _r = stbox_area(self._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
         return _r
@@ -307,6 +323,8 @@ class STBox:
             temp,
             (
                 pymeos.TGeogPoint,
+                pymeos.TGeography,
+                pymeos.TGeometry,
                 pymeos.TGeomPoint,
             ),
         ):
@@ -323,6 +341,12 @@ class STBox:
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TPose,)):
             _r = ever_overlaps_stbox_tpose(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, (pymeos.TPoseChain,)):
+            _r = ever_overlaps_stbox_tposechain(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = ever_overlaps_stbox_trgeometry(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"e_overlaps of STBox takes no {type(temp).__name__}")
 
@@ -339,6 +363,8 @@ class STBox:
             temp,
             (
                 pymeos.TGeogPoint,
+                pymeos.TGeography,
+                pymeos.TGeometry,
                 pymeos.TGeomPoint,
             ),
         ):
@@ -355,6 +381,12 @@ class STBox:
             return None if _r < 0 else _r > 0
         if isinstance(temp, (pymeos.TPose,)):
             _r = ever_overlaps_stbox_tpose(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, (pymeos.TPoseChain,)):
+            _r = ever_overlaps_stbox_tposechain(self._inner, temp._inner)
+            return None if _r < 0 else _r > 0
+        if isinstance(temp, pymeos.Temporal):
+            _r = ever_overlaps_stbox_trgeometry(self._inner, temp._inner)
             return None if _r < 0 else _r > 0
         raise TypeError(f"ever_overlaps of STBox takes no {type(temp).__name__}")
 
@@ -762,7 +794,7 @@ class STBox:
         )
         return _wrap(STBox, _r)
 
-    def nad(self, gs: shpb.BaseGeometry | STBox | Temporal, spheroid: bool = True) -> float:
+    def nad(self, gs: shpb.BaseGeometry | STBox | Temporal, spheroid: bool = True) -> float | None:
         """MEOS functions: nad_stbox_geo, nad_stbox_stbox, nad_stbox_trgeometry"""
         if isinstance(gs, shpb.BaseGeometry):
             _r = nad_stbox_geo(
@@ -896,7 +928,7 @@ class STBox:
             return _r
         raise TypeError(f"overright of STBox takes no {type(box2).__name__}")
 
-    def perimeter(self, spheroid: bool = True) -> float:
+    def perimeter(self, spheroid: bool = True) -> float | None:
         """MEOS function: stbox_perimeter"""
         _r = stbox_perimeter(self._inner, (bool_in(spheroid) if isinstance(spheroid, str) else spheroid))
         return _r
@@ -1098,7 +1130,7 @@ class STBox:
         _r = union_stbox_stbox(self._inner, box2._inner, strict)
         return _wrap(STBox, _r)
 
-    def volume(self) -> float:
+    def volume(self) -> float | None:
         """MEOS function: stbox_volume"""
         _r = stbox_volume(self._inner)
         return _r
@@ -1628,7 +1660,7 @@ class TBox:
         _r = tbox_make(s._inner if s is not None else None, p._inner if p is not None else None)
         return _wrap(TBox, _r)
 
-    def nad(self, box2: TBox) -> float:
+    def nad(self, box2: TBox) -> float | None:
         """MEOS function: nad_tbox_tbox"""
         if not isinstance(box2, TBox):
             raise TypeError(f"nad of TBox takes no {type(box2).__name__}")
@@ -1880,21 +1912,30 @@ class TBox:
     def time_tiles_bigint(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
         """MEOS function: tbigintbox_time_tiles"""
         _r = tbigintbox_time_tiles(
-            self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin), border_inc
+            self._inner,
+            timedelta_to_interval(duration),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            border_inc,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_tiles_float(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
         """MEOS function: tfloatbox_time_tiles"""
         _r = tfloatbox_time_tiles(
-            self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin), border_inc
+            self._inner,
+            timedelta_to_interval(duration),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            border_inc,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 
     def time_tiles_int(self, duration: timedelta, torigin: datetime, border_inc: bool) -> list | None:
         """MEOS function: tintbox_time_tiles"""
         _r = tintbox_time_tiles(
-            self._inner, timedelta_to_interval(duration), datetime_to_timestamptz(torigin), border_inc
+            self._inner,
+            timedelta_to_interval(duration),
+            (timestamptz_in(torigin, -1) if isinstance(torigin, str) else datetime_to_timestamptz(torigin)),
+            border_inc,
         )
         return [_wrap(TBox, (_r[0] + i)) for i in range(_r[1])] if _r[0] is not None else None
 

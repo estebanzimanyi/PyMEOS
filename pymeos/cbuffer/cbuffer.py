@@ -20,11 +20,11 @@ def _wrap(cls, inner):
 
 
 def _temporal(inner):
-    """The temporal value of a MEOS pointer, by the factory of the PyMEOS core, reached
-    when called since the core imports this module while it loads."""
-    from ..factory import _TemporalFactory
+    """The temporal value of a MEOS pointer, by the table of the generated temporal classes,
+    reached when called since those classes import this module while they load."""
+    from ..temporal.temporal import _temporal
 
-    return _TemporalFactory.create_temporal(inner)
+    return _temporal(inner)
 
 
 def _collection(inner):
@@ -307,7 +307,7 @@ class CBuffer:
         _r = disjoint_cbuffer_cbuffer(self._inner, cb2._inner)
         return None if _r < 0 else _r > 0
 
-    def distance(self, cb2: CBuffer | shpb.BaseGeometry | STBox) -> float:
+    def distance(self, cb2: CBuffer | shpb.BaseGeometry | STBox) -> float | None:
         """MEOS functions: distance_cbuffer_cbuffer, distance_cbuffer_geo, distance_cbuffer_stbox"""
         if isinstance(cb2, CBuffer):
             _r = distance_cbuffer_cbuffer(self._inner, cb2._inner)
@@ -563,7 +563,7 @@ class CBuffer:
         _r = minus_cbuffer_set(self._inner, s._inner)
         return _collection(_r)
 
-    def nad(self, bbox: STBox) -> float:
+    def nad(self, bbox: STBox) -> float | None:
         """MEOS function: nad_cbuffer_stbox"""
         if not isinstance(bbox, pymeos.STBox):
             raise TypeError(f"nad of CBuffer takes no {type(bbox).__name__}")
@@ -587,7 +587,7 @@ class CBuffer:
         _r = cbuffer_point(self._inner)
         return None if _r is None or _r == _ffi.NULL else gserialized_to_shapely_geometry(_r)
 
-    def radius(self) -> float:
+    def radius(self) -> float | None:
         """MEOS function: cbuffer_radius"""
         _r = cbuffer_radius(self._inner)
         return _r
