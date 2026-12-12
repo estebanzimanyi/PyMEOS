@@ -107,9 +107,17 @@ jobs:
           mobilitydb-ref: ${{ needs.catalog.outputs.meos_branch }}
           build-libmeos: "true"
 
+      # MEOS finds PROJ and JSON-C (find_package in MobilityDB's CMakeLists.txt); the runner
+      # image carries cmake. Homebrew builds no bottles for macOS on Intel, so a formula it
+      # upgrades there builds from source: the index stays the image's and nothing installed is
+      # upgraded, so only what is missing is installed.
       - name: Get dependencies from homebrew
         if: runner.os == 'macOS'
-        run: brew install cmake libpq proj json-c
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_UPGRADE: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+        run: brew install proj json-c
 
       # The raster family links GDAL. Homebrew's GDAL links Apache Arrow for its Arrow and
       # Parquet drivers, and pyarrow's bundled Arrow then binds to that copy and fails to load,
